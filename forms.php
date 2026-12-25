@@ -90,7 +90,7 @@ include './header.php';
             <p>Could not load forms from MySQL. Please make sure:</p>
             <ol class="mb-3">
                 <li>MySQL / MariaDB is running in XAMPP.</li>
-                <li>You have imported <code>database/form_generator.sql</code> (via phpMyAdmin or MySQL CLI).</li>
+                <li>You have imported <code>database/php_admin_panel.sql</code> (via phpMyAdmin or MySQL CLI).</li>
                 <li>Your credentials in <code>config/db.php</code> match your local MySQL server.</li>
             </ol>
             <div class="alert alert-light border mb-0">

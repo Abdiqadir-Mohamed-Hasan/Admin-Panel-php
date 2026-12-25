@@ -1,188 +1,107 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Dec 25, 2026 at 09:34 AM
--- Server version: 10.11.16-MariaDB
--- PHP Version: 8.3.36
+-- Complete Database Schema for PHP Admin Panel (Form Generator)
+-- Safe to import on both fresh and existing `php_admin_panel` databases.
+
+CREATE DATABASE IF NOT EXISTS `php_admin_panel`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `php_admin_panel`;
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
 SET time_zone = "+00:00";
 
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Database: `php_admin_panel`
---
-
--- --------------------------------------------------------
-
---
--- Table structure for table `forms`
---
-
-CREATE TABLE `forms` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `slug` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `status` enum('active','draft','archived') NOT NULL DEFAULT 'active',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+CREATE TABLE IF NOT EXISTS `forms` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(255) NOT NULL,
+  `slug` VARCHAR(255) NOT NULL,
+  `description` TEXT NULL,
+  `status` ENUM('active', 'draft', 'archived') NOT NULL DEFAULT 'active',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_forms_slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `forms`
---
-
-INSERT INTO `forms` (`id`, `title`, `slug`, `description`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'Student Feedback Form', 'student-feedback-form', 'Collect feedback from students about courses, teachers, and campus facilities.', 'active', '2026-12-25 07:50:36', '2026-12-25 07:50:36');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `form_fields`
---
-
-CREATE TABLE `form_fields` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `form_id` int(10) UNSIGNED NOT NULL,
-  `field_key` varchar(100) NOT NULL,
-  `label` varchar(255) NOT NULL,
-  `type` enum('text','textarea','number','email','date','select','radio','checkbox') NOT NULL DEFAULT 'text',
-  `placeholder` varchar(255) DEFAULT '',
-  `options_json` text DEFAULT NULL,
-  `is_required` tinyint(1) NOT NULL DEFAULT 0,
-  `sort_order` int(11) NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS `form_fields` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `form_id` INT UNSIGNED NOT NULL,
+  `field_key` VARCHAR(100) NOT NULL,
+  `label` VARCHAR(255) NOT NULL,
+  `type` ENUM(
+    'text', 'textarea', 'number', 'email', 'date',
+    'select', 'radio', 'checkbox',
+    'file', 'image', 'signature', 'password', 'richtext', 'rating', 'url'
+  ) NOT NULL DEFAULT 'text',
+  `placeholder` VARCHAR(255) NULL DEFAULT '',
+  `options_json` TEXT NULL,
+  `is_required` TINYINT(1) NOT NULL DEFAULT 0,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_form_fields_form_order` (`form_id`, `sort_order`),
+  CONSTRAINT `fk_form_fields_form`
+    FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `form_fields`
---
-
-INSERT INTO `form_fields` (`id`, `form_id`, `field_key`, `label`, `type`, `placeholder`, `options_json`, `is_required`, `sort_order`) VALUES
-(1, 1, 'student_name', 'Student Full Name', 'text', 'Enter your full name', NULL, 1, 1),
-(2, 1, 'student_email', 'Email Address', 'email', 'student@example.com', NULL, 1, 2),
-(3, 1, 'satisfaction_rating', 'Overall Satisfaction', 'radio', '', '[\"Excellent\",\"Good\",\"Average\",\"Needs Improvement\"]', 1, 3),
-(4, 1, 'comments', 'Additional Comments', 'textarea', 'Share any suggestions or feedback...', NULL, 0, 4);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `form_submissions`
---
-
-CREATE TABLE `form_submissions` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `form_id` int(10) UNSIGNED NOT NULL,
-  `submitted_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `form_submission_values`
---
-
-CREATE TABLE `form_submission_values` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `submission_id` int(10) UNSIGNED NOT NULL,
-  `field_id` int(10) UNSIGNED DEFAULT NULL,
-  `field_label` varchar(255) NOT NULL,
-  `value` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `forms`
---
-ALTER TABLE `forms`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uniq_forms_slug` (`slug`);
-
---
--- Indexes for table `form_fields`
---
+-- Ensure all 15 field types are enabled even if `form_fields` already existed
 ALTER TABLE `form_fields`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_form_fields_form_order` (`form_id`,`sort_order`);
+  MODIFY COLUMN `type` ENUM(
+    'text', 'textarea', 'number', 'email', 'date',
+    'select', 'radio', 'checkbox',
+    'file', 'image', 'signature', 'password', 'richtext', 'rating', 'url'
+  ) NOT NULL DEFAULT 'text';
 
---
--- Indexes for table `form_submissions`
---
-ALTER TABLE `form_submissions`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_form_submissions_form` (`form_id`,`submitted_at`);
+CREATE TABLE IF NOT EXISTS `form_submissions` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `form_id` INT UNSIGNED NOT NULL,
+  `submitted_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_form_submissions_form` (`form_id`, `submitted_at`),
+  CONSTRAINT `fk_form_submissions_form`
+    FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indexes for table `form_submission_values`
---
-ALTER TABLE `form_submission_values`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_submission_values_submission` (`submission_id`),
-  ADD KEY `fk_submission_values_field` (`field_id`);
+CREATE TABLE IF NOT EXISTS `form_submission_values` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` INT UNSIGNED NOT NULL,
+  `field_id` INT UNSIGNED NULL,
+  `field_label` VARCHAR(255) NOT NULL,
+  `value` TEXT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_submission_values_submission` (`submission_id`),
+  KEY `fk_submission_values_field` (`field_id`),
+  CONSTRAINT `fk_submission_values_submission`
+    FOREIGN KEY (`submission_id`) REFERENCES `form_submissions` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_submission_values_field`
+    FOREIGN KEY (`field_id`) REFERENCES `form_fields` (`id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for dumped tables
---
+-- Sample seed form (inserted only if not already present)
+INSERT INTO `forms` (`title`, `slug`, `description`, `status`)
+SELECT 'Student Feedback Form', 'student-feedback-form', 'Collect feedback from students about courses, teachers, and campus facilities.', 'active'
+WHERE NOT EXISTS (SELECT 1 FROM `forms` WHERE `slug` = 'student-feedback-form');
 
---
--- AUTO_INCREMENT for table `forms`
---
-ALTER TABLE `forms`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+SET @sample_form_id = (SELECT `id` FROM `forms` WHERE `slug` = 'student-feedback-form' LIMIT 1);
 
---
--- AUTO_INCREMENT for table `form_fields`
---
-ALTER TABLE `form_fields`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+INSERT INTO `form_fields` (`form_id`, `field_key`, `label`, `type`, `placeholder`, `options_json`, `is_required`, `sort_order`)
+SELECT @sample_form_id, 'student_name', 'Student Full Name', 'text', 'Enter your full name', NULL, 1, 1
+WHERE @sample_form_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `form_fields` WHERE `form_id` = @sample_form_id);
 
---
--- AUTO_INCREMENT for table `form_submissions`
---
-ALTER TABLE `form_submissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+INSERT INTO `form_fields` (`form_id`, `field_key`, `label`, `type`, `placeholder`, `options_json`, `is_required`, `sort_order`)
+SELECT @sample_form_id, 'student_email', 'Email Address', 'email', 'student@example.com', NULL, 1, 2
+WHERE @sample_form_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `form_fields` WHERE `form_id` = @sample_form_id AND `field_key` = 'student_email');
 
---
--- AUTO_INCREMENT for table `form_submission_values`
---
-ALTER TABLE `form_submission_values`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+INSERT INTO `form_fields` (`form_id`, `field_key`, `label`, `type`, `placeholder`, `options_json`, `is_required`, `sort_order`)
+SELECT @sample_form_id, 'satisfaction_rating', 'Overall Satisfaction', 'radio', '', '["Excellent","Good","Average","Needs Improvement"]', 1, 3
+WHERE @sample_form_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `form_fields` WHERE `form_id` = @sample_form_id AND `field_key` = 'satisfaction_rating');
 
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `form_fields`
---
-ALTER TABLE `form_fields`
-  ADD CONSTRAINT `fk_form_fields_form` FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `form_submissions`
---
-ALTER TABLE `form_submissions`
-  ADD CONSTRAINT `fk_form_submissions_form` FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `form_submission_values`
---
-ALTER TABLE `form_submission_values`
-  ADD CONSTRAINT `fk_submission_values_field` FOREIGN KEY (`field_id`) REFERENCES `form_fields` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_submission_values_submission` FOREIGN KEY (`submission_id`) REFERENCES `form_submissions` (`id`) ON DELETE CASCADE;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO `form_fields` (`form_id`, `field_key`, `label`, `type`, `placeholder`, `options_json`, `is_required`, `sort_order`)
+SELECT @sample_form_id, 'comments', 'Additional Comments', 'textarea', 'Share any suggestions or feedback...', NULL, 0, 4
+WHERE @sample_form_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `form_fields` WHERE `form_id` = @sample_form_id AND `field_key` = 'comments');
