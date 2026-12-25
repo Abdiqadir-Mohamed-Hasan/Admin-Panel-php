@@ -1,0 +1,4 @@
+/uploads/form_files/*
+!/uploads/form_files/.gitkeep
+.DS_Store
+Thumbs.db
